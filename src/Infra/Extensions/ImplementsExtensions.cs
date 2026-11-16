@@ -1,6 +1,7 @@
 ﻿using Application.Contracts.Abstractions;
 using Application.Contracts.Abstractions.Travels.Query;
 using Application.Contracts.Abstractions.Vehicles.Query;
+using Application.Contracts.Abstractions.VehicleTypes;
 using Application.Security;
 using Domain.Interfaces.Repository;
 using Infra.Data.Queries;
@@ -21,6 +22,7 @@ public static class ImplementsExtensions
         services.AddScoped<IDriverRepository, DriverRepository>();
         services.AddScoped<ITravelQuery, TravelQuery>();
         services.AddScoped<IVehicleQuery, VehicleQuery>();
+        services.AddScoped<IVehicleTypeQuery, VehicleTypeQuery>();
 
         return services;
     }

@@ -1,17 +1,17 @@
-﻿using Application.DTO;
-using Domain.Entities;
-using Domain.Interfaces.Repository;
+﻿using Application.Contracts.Abstractions.VehicleTypes;
+using Application.DTO;
+using Application.DTO.VehicleType;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
 namespace Application.UseCases.VehicleTypes.ListVehicleType;
 
-public class ListVehicleTypeHandler(IVehicleTypeRepository repository, ILogger<ListVehicleTypeHandler> logger) : IRequestHandler<ListVehicleTypeQuery, Result<List<VehicleType>>>
+public class ListVehicleTypeHandler(IVehicleTypeQuery repository, ILogger<ListVehicleTypeHandler> logger) : IRequestHandler<ListVehicleTypeQuery, Result<List<VehicleTypeDTO>>>
 {
-    private readonly IVehicleTypeRepository _repository = repository;
+    private readonly IVehicleTypeQuery _repository = repository;
     private readonly ILogger<ListVehicleTypeHandler> _logger = logger;
 
-    public async Task<Result<List<VehicleType>>> Handle(
+    public async Task<Result<List<VehicleTypeDTO>>> Handle(
         ListVehicleTypeQuery query,
         CancellationToken cancellationToken)
     {
@@ -22,12 +22,12 @@ public class ListVehicleTypeHandler(IVehicleTypeRepository repository, ILogger<L
             pagination.TotalItems = totalItems;
 
             _logger.LogInformation("Listagem de tipos de veículo com sucesso.");
-            return Result<List<VehicleType>>.Success(vehicleTypeList.ToList(), pagination);
+            return Result<List<VehicleTypeDTO>>.Success(vehicleTypeList.ToList(), pagination);
         }
         catch (Exception ex)
         {
             _logger.LogError("Erro no processo de listar tipos de veiculo. {@query} {@error}", query, ex.Message);
-            return Result<List<VehicleType>>.Failure(ex.Message, ErrorType.Internal);
+            return Result<List<VehicleTypeDTO>>.Failure(ex.Message, ErrorType.Internal);
         }
     }
 }
