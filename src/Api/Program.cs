@@ -5,6 +5,7 @@ using Infra.Cache.Mongo.context;
 using Infra.Data.Commands;
 using Infra.Data.Contexts;
 using Infra.Extensions;
+using Infra.External.ContasService;
 using Infra.Messaging.Kafka;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
@@ -30,6 +31,10 @@ builder.Services.Configure<KafkaSettings>(
 
 builder.Services.Configure<CacheSettings>(
     builder.Configuration.GetSection("Cache")
+);
+
+builder.Services.Configure<GrpcSettings>(
+    builder.Configuration.GetSection("Grpc")
 );
 
 // Add services to the container.

@@ -90,6 +90,7 @@ public class VehicleController(IMediator mediator, ILogger<VehicleController> lo
             VehicleId = vehicleId,
             FinishMileage = request.FinishMileage,
             FuelQTD = request.FuelQTD,
+            FuelValue = request.FuelValue,
             WhenArrived = request.WhenArrived
         };
         var result = await _mediator.Send(command);

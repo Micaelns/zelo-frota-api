@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package contas.v1;
+
+option csharp_namespace = "Contas.Api.V1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service AccountsService {
+  rpc CreateAccount (CreateAccountRequest) returns (CreateAccountResponse);
+  rpc GetAccount (GetAccountRequest) returns (GetAccountResponse);
+  rpc ChangeAccountCode (ChangeAccountCodeRequest) returns (google.protobuf.Empty);
+}
+
+message CreateAccountRequest {
+  string code = 1;
+}
+
+message CreateAccountResponse {
+  string account_id = 1;
+}
+
+message GetAccountRequest {
+  string account_id = 1;
+  string account_code = 2;
+}
+
+message GetAccountResponse {
+  string account_id = 1;
+  string code = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+message ChangeAccountCodeRequest {
+  string account_id = 1;
+  string new_code = 2;
+}
+

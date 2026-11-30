@@ -25,7 +25,7 @@ public class CreateVehicleHandler(IVehicleRepository repository, IVehicleTypeRep
             if (exists is not null)
             {
                 _logger.LogError("Veículo {@Plate} já cadastrado", command.Plate);
-                return Result<Guid?>.Failure("Veículo já cadastrado",ErrorType.Conflict);
+                return Result<Guid?>.Failure("Veículo já cadastrado", ErrorType.Conflict);
             }
 
             var vehicleType = await _vehicleTypeRepository.FindAsync(command.Type);
@@ -33,7 +33,7 @@ public class CreateVehicleHandler(IVehicleRepository repository, IVehicleTypeRep
             if (vehicleType is null)
             {
                 _logger.LogError("Tipo de veículo {@command.Type} não existe", command.Type);
-                return Result<Guid?>.Failure("Tipo de veículo não existe",ErrorType.NotFound);
+                return Result<Guid?>.Failure("Tipo de veículo não existe", ErrorType.NotFound);
             }
 
             var vehicle = new Vehicle(

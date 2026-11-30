@@ -1,0 +1,134 @@
+syntax = "proto3";
+
+package contas.v1;
+
+option csharp_namespace = "Contas.Api.V1";
+
+import "google/protobuf/timestamp.proto";
+
+service FinancialEntriesService {
+  rpc CreateFinancialEntry (CreateFinancialEntryRequest) returns (CreateFinancialEntryResponse);
+  rpc GetFinancialEntry (GetFinancialEntryRequest) returns (GetFinancialEntryResponse);
+  rpc SettleInstallment (SettleInstallmentRequest) returns (SettleInstallmentResponse);
+  rpc AdjustInstallment (AdjustInstallmentRequest) returns (AdjustInstallmentResponse);
+  rpc CancelFinancialEntry (CancelFinancialEntryRequest) returns (CancelFinancialEntryResponse);
+}
+
+enum FinancialEntryType {
+  FINANCIAL_ENTRY_TYPE_UNSPECIFIED = 0;
+  FINANCIAL_ENTRY_TYPE_INCOME = 1;
+  FINANCIAL_ENTRY_TYPE_EXPENSE = 2;
+}
+
+enum FinancialEntryStatus {
+  FINANCIAL_ENTRY_STATUS_UNSPECIFIED = 0;
+  FINANCIAL_ENTRY_STATUS_OPEN = 1;
+  FINANCIAL_ENTRY_STATUS_PARTIALLY_PAID = 2;
+  FINANCIAL_ENTRY_STATUS_OVERDUE = 3;
+  FINANCIAL_ENTRY_STATUS_PAID = 4;
+  FINANCIAL_ENTRY_STATUS_CANCELLED = 5;
+}
+
+// Calendar date without a time zone or time of day.
+message LocalDate {
+  int32 year = 1;
+  int32 month = 2;
+  int32 day = 3;
+}
+
+message InstallmentInput {
+  // Decimal amount as text (for example "123.45"). The server applies the BRL rounding rule.
+  string value = 1;
+  LocalDate due_date = 2;
+  optional LocalDate scheduling_date = 3;
+}
+
+message ManualInstallments {
+  repeated InstallmentInput installments = 1;
+}
+
+message GeneratedInstallments {
+  int32 count = 1;
+  LocalDate first_due_date = 2;
+}
+
+message Installment {
+  string installment_id = 1;
+  // Decimal amount as text to avoid floating point precision loss.
+  string value = 2;
+  LocalDate due_date = 3;
+  optional LocalDate scheduling_date = 4;
+  optional google.protobuf.Timestamp paid_at = 5;
+  optional string transaction_code = 6;
+  optional string original_value = 7;
+  optional string reason_change = 8;
+}
+
+message CreateFinancialEntryRequest {
+  string account_id = 1;
+  string short_description = 2;
+  optional string description = 3;
+  // Decimal amount as text; the server rounds to BRL cents using AwayFromZero.
+  string value = 4;
+  FinancialEntryType type = 5;
+  oneof installment_plan {
+    ManualInstallments manual_installments = 6;
+    GeneratedInstallments generated_installments = 9;
+  }
+  optional string counterparty_id = 7;
+  optional string source_system = 8;
+}
+
+message CreateFinancialEntryResponse {
+  string financial_entry_id = 1;
+}
+
+message GetFinancialEntryRequest {
+  string account_id = 1;
+  string financial_entry_id = 2;
+}
+
+message GetFinancialEntryResponse {
+  string financial_entry_id = 1;
+  string account_id = 2;
+  string short_description = 3;
+  optional string description = 4;
+  string value = 5;
+  FinancialEntryType type = 6;
+  FinancialEntryStatus status = 7;
+  optional string counterparty_id = 8;
+  //int32 created_by_user_id = 9;
+  string created_by_user_id = 9;
+  optional string source_system = 10;
+  google.protobuf.Timestamp created_at = 11;
+  repeated Installment installments = 12;
+}
+
+message SettleInstallmentRequest {
+  string account_id = 1;
+  string financial_entry_id = 2;
+  string installment_id = 3;
+  google.protobuf.Timestamp paid_at = 4;
+  optional string transaction_code = 5;
+}
+
+message SettleInstallmentResponse {}
+
+message AdjustInstallmentRequest {
+  string account_id = 1;
+  string financial_entry_id = 2;
+  string installment_id = 3;
+  string value = 4;
+  LocalDate due_date = 5;
+  string reason_change = 6;
+  optional LocalDate scheduling_date = 7;
+}
+
+message AdjustInstallmentResponse {}
+
+message CancelFinancialEntryRequest {
+  string account_id = 1;
+  string financial_entry_id = 2;
+}
+
+message CancelFinancialEntryResponse {}

@@ -1,7 +1,5 @@
-using Api.Handlers;
 using Application.Contracts.Abstractions;
 using Infra.Data.Contexts;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
